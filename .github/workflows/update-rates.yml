@@ -1,0 +1,26 @@
+name: Update CBR rates
+
+on:
+  schedule:
+    - cron: '30 6 * * *'     # раз в сутки, 06:30 UTC (~09:30 по Москве)
+  workflow_dispatch:          # плюс кнопка ручного запуска
+
+permissions:
+  contents: write             # чтобы бот мог сохранять в репозиторий
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch CBR and rewrite rates.js
+        run: node update-rates.js
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rates.js
+          git diff --cached --quiet || git commit -m "Update CBR rates $(date -u +%F)"
+          git push origin HEAD
