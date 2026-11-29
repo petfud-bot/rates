@@ -1,0 +1,62 @@
+<meta charset="utf-8">
+<title>Ключевая ставка ЦБ РФ</title>
+
+<table border="1" cellpadding="6">
+<tr><th>Действует с</th><th>Ставка, %</th></tr>
+<tr><td>01.01.2024</td><td>16</td></tr>
+<tr><td>29.07.2024</td><td>18</td></tr>
+<tr><td>16.09.2024</td><td>19</td></tr>
+<tr><td>28.10.2024</td><td>21</td></tr>
+<tr><td>09.06.2025</td><td>20</td></tr>
+<tr><td>28.07.2025</td><td>18</td></tr>
+<tr><td>15.09.2025</td><td>17</td></tr>
+<tr><td>27.10.2025</td><td>16,5</td></tr>
+</table>
+
+<hr>
+<p><b>Вставка данных с сайта ЦБ:</b> выделите строки таблицы на cbr.ru, скопируйте (Ctrl+C), вставьте сюда и нажмите «Преобразовать».</p>
+<textarea id="src" rows="6" cols="70" placeholder="28.10.2024    21"></textarea><br>
+<button onclick="conv()">Преобразовать</button>
+<pre id="out"></pre>
+
+<script>
+function conv() {
+  var text = document.getElementById('src').value;
+  var re = /(\d{2}\.\d{2}\.\d{4})[\s\S]*?(\d+(?:[.,]\d+)?)/g;
+  var found = [], m;
+  while ((m = re.exec(text)) !== null) {
+    found.push({ d: m[1], r: m[2].replace('.', ',') });
+  }
+  found.sort(function (a, b) {
+    return a.d.split('.').reverse().join('') - b.d.split('.').reverse().join('');
+  });
+  var lines = [];
+  for (var i = 0; i < found.length; i++) {
+    lines.push('<tr><td>' + found[i].d + '</td><td>' + found[i].r + '</td></tr>');
+  }
+  document.getElementById('out').textContent = lines.join('\n');
+}
+</script>
+
+
+<hr>
+<p id="status">Ставки: читаю rates.js…</p>
+<script src="rates.js"></script>
+<script>
+(function () {
+  var status = document.getElementById('status');
+  var table = document.querySelector('table');
+  if (!window.CBR_RATES || !window.CBR_RATES.length) {
+    status.textContent = 'rates.js не найден или пуст. Запустите файл obnovit-stavki.bat из той же папки.';
+    return;
+  }
+  table.querySelectorAll('tr').forEach(function (tr, i) { if (i > 0) tr.remove(); });
+  window.CBR_RATES.forEach(function (r) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + r.date + '</td><td>' + r.rate + '</td>';
+    table.appendChild(tr);
+  });
+  status.textContent = 'Загружено из rates.js: ' + window.CBR_RATES.length + ' строк, последняя — '
+    + window.CBR_RATES[window.CBR_RATES.length - 1].date + '. Обновлено ' + window.CBR_UPDATED + '.';
+})();
+</script>
