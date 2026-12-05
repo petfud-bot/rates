@@ -1,4 +1,4 @@
-var CBR_UPDATED = "2026-12-04";
+var CBR_UPDATED = "2026-12-05";
 var CBR_RATES = [
   {"date":"17.09.2013","rate":"5,50"},
   {"date":"18.09.2013","rate":"5,50"},
